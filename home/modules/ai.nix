@@ -178,6 +178,7 @@ in
             "Read(~/Code/secrets/**)"
           ];
         };
+        awaySummaryEnabled = false;
         feedbackDrafts = "off";
         feedbackSurveyRate = 0.0;
         outputStyle = "dev-desheffer:Clear";
