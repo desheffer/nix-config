@@ -22,11 +22,6 @@ in
     environment.systemPackages = lib.mkIf cfg.secureBoot.enable (with pkgs; [ sbctl ]);
 
     boot = {
-      initrd = {
-        systemd.enable = true;
-        verbose = false;
-      };
-
       consoleLogLevel = 0;
       kernelParams = [
         "quiet"

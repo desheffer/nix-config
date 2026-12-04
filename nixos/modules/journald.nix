@@ -14,9 +14,9 @@ in
   options.modules.journald = { };
 
   config = {
-    services.journald.extraConfig = ''
-      SystemMaxUse=1G
-      MaxRetentionSec=1month
-    '';
+    services.journald.settings.Journal = {
+      SystemMaxUse = "1G";
+      MaxRetentionSec = "1month";
+    };
   };
 }

@@ -17,7 +17,10 @@ in
       daemonIOSchedClass = "idle";
 
       settings = {
-        experimental-features = "flakes nix-command";
+        experimental-features = [
+          "flakes"
+          "nix-command"
+        ];
         download-buffer-size = 500000000;
       };
 

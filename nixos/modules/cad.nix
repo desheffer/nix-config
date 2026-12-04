@@ -33,7 +33,7 @@ in
             sha256 = "sha256-1QGxA/rFQkUT7A6Na8FF+zBxneLH2U1zINcjdAyBp/0=";
           };
 
-          appimageContents = appimageTools.extractType2 { inherit pname version src; };
+          appimageContents = appimageTools.extract { inherit pname version src; };
 
         in
         appimageTools.wrapType2 {

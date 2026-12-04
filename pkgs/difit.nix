@@ -5,7 +5,7 @@
   fetchPnpmDeps,
   makeWrapper,
   nodejs_24,
-  pnpm_10_latest,
+  pnpm_10,
   pnpmConfigHook,
   git,
   gh,
@@ -30,7 +30,7 @@ stdenv.mkDerivation (finalAttrs: {
       src
       pnpmWorkspaces
       ;
-    pnpm = pnpm_10_latest;
+    pnpm = pnpm_10;
     fetcherVersion = 4;
     hash = "sha256-hX7JSbA/ZgY8B8Wwvkcq3/TpSy/nZAs7x65vDUQO5yM=";
   };
@@ -38,7 +38,7 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     makeWrapper
     nodejs_24
-    pnpm_10_latest
+    pnpm_10
     pnpmConfigHook
   ];
 

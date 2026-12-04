@@ -30,7 +30,8 @@ let
   };
 
   claude-code-wrapped = pkgs.symlinkJoin {
-    name = "claude-code";
+    pname = "claude-code";
+    inherit (pkgs.claude-code) version;
     paths = [ pkgs.claude-code ];
     buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
