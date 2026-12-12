@@ -45,7 +45,8 @@ let
     '';
   };
 
-  # `difit-cli` reviews the branch against `origin/main`.
+  # `difit-cli [options]` reviews the branch against `origin/main`.
+  # `difit-cli <commit-ish> [compare-with] [options]` reviews the given revisions.
   # `difit-cli reply <file>` adds the comment JSON in the file.
   # `difit-cli wait` blocks until a thread's last message is from someone other than Claude.
   difit-cli = pkgs.writeShellApplication {
@@ -73,8 +74,11 @@ let
             sleep 1
           done
           ;;
-        *)
+        -* | "")
           exec ${pkgs.difit}/bin/difit . origin/main --merge-base "$@"
+          ;;
+        *)
+          exec ${pkgs.difit}/bin/difit "$@"
           ;;
       esac
     '';
