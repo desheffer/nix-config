@@ -24,13 +24,13 @@ in
         let
           name = "BambuStudio";
           pname = "bambu-studio";
-          version = "02.08.02.61";
-          releaseTag = "02.08.02.61";
-          timestamp = "20260820225108";
+          version = "02.09.02.65";
+          releaseTag = "02.09.02.65";
+          timestamp = "20261208142859";
 
           src = fetchurl {
             url = "https://github.com/bambulab/BambuStudio/releases/download/v${releaseTag}/BambuStudio_ubuntu24.04-v${version}-${timestamp}.AppImage";
-            sha256 = "sha256-1QGxA/rFQkUT7A6Na8FF+zBxneLH2U1zINcjdAyBp/0=";
+            sha256 = "sha256-epT+1ehRFX3W7BiHenZX3W1kByhMWSc20xRFVe1bwEw=";
           };
 
           appimageContents = appimageTools.extract { inherit pname version src; };
@@ -47,6 +47,7 @@ in
           profile = ''
             export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
             export GIO_MODULE_DIR="${pkgs.glib-networking}/lib/gio/modules/"
+            export WEBKIT_DISABLE_DMABUF_RENDERER=1
           '';
 
           extraPkgs = pkgs: [
