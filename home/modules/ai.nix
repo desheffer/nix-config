@@ -197,6 +197,8 @@ in
             "difit-cli"
             "difit-cli *"
             "docker compose exec * ./gradlew *"
+            "gh api repos/*/pulls/*/comments *"
+            "gh pr view *"
             "make down"
             "make restart"
             "make start"
