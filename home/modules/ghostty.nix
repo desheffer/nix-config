@@ -43,6 +43,7 @@ in
           "ctrl+b>ctrl+b=text:\\x02"
 
           "ctrl+b>c=new_tab"
+          "ctrl+b>comma=prompt_tab_title"
           "ctrl+page_down=unbind"
           "alt+page_down=next_tab"
           "ctrl+page_up=unbind"
