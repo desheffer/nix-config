@@ -28,7 +28,6 @@ let
       # Example: some-pkg = pkgs-unstable.some.pkg;
       claude-code = llm-agents.packages.${system}.claude-code;
       difit = final.callPackage ./difit.nix { };
-      opencode = llm-agents.packages.${system}.opencode;
     })
   ];
 
