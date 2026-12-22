@@ -1,0 +1,95 @@
+Keep a space open when its last tab or pane goes away: open a new shell tab
+in the space before the removal. Upstream closes the space.
+
+--- a/defaults/AGENTS.md
++++ b/defaults/AGENTS.md
+@@ -124,8 +124,8 @@
+ - A **tab** is a piece of work in a space: its terminals and how they're
+   split right and down. One nobody named is called by its place (1, 2,
+   ...), as in Herdr; `tab.rename` names it ("fix login"). A space
+-  has one or more; closing the last one closes the space (it stays in
+-  `recent`).
++  has one or more; closing the last one opens a new shell tab in its
++  place, so the space stays open.
+   The + menu opens agents in unnamed tabs. The tab bar follows the
+   agent and shows the shell again after exit. Double-click a tab to set its name.
+ - A tab can be **settled** (`tab.settle`): put away on this screen, still running;
+@@ -790,7 +790,7 @@
+   toast with its exit code and last output lines. Or `tab.new {name?, space?, mod,
+   props?, focus?}` for a tab whose only pane is a mod (a file, a board; split a shell
+   in beside it like any tab), `tab.close {id?, confirmed?}` (closing the last tab
+-  closes its space and asks first unless confirmed),
++  opens a new shell tab in its place, so the space stays open),
+   `tab.rename {id?, name}` ("": its number again), `tab.move {id?, index | by}` (by: places left (-) or right (+), skipping settled tabs as `tab.next` does, wrapping),
+   `tab.select {index | id}`, `tab.next`, `tab.prev`,
+   `tab.settle {id?}`, `tab.unsettle {id?}` (index, next and prev
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2789,6 +2789,19 @@
+         }
+     }
+ 
++    /// Opens a shell tab in the pane's space when the pane is the last one there,
++    /// so that removing the pane leaves the space open.
++    fn keep_space(&mut self, pane: &str, window: &Window) {
++        if let Some(c) = self.model.tab_of(pane)
++            && c.root.panes().len() == 1
++            && let Some(p) = self.model.space_of(&c.id)
++            && p.tabs.len() == 1
++        {
++            let space = p.id.clone();
++            let _ = self.new_tab(Some(space), "", None, None, None, false, window);
++        }
++    }
++
+     fn terminal_ended(&mut self, block: &str, window: &mut Window, cx: &mut Context<Self>) {
+         if let Some(pane) = block.strip_suffix(SWAP) {
+             self.swapped.remove(pane);
+@@ -2814,6 +2827,7 @@
+                 return self.sync(window, cx);
+             }
+             if closed && self.model.address_of(block).as_deref() == Some(t.address.as_str()) {
++                self.keep_space(block, window);
+                 self.model.remove_pane(block);
+                 return self.sync(window, cx);
+             }
+@@ -3051,6 +3065,7 @@
+                 };
+                 if closed {
+                     self.notify_launch_failure(&addr, window, cx);
++                    self.keep_space(&pane, window);
+                     self.model.remove_pane(&pane);
+                     changed = true;
+                 }
+@@ -3164,7 +3179,10 @@
+                 if let Some(pane) = self.model.pane_of(&address) { self.model.focus_pane(&pane); }
+             }
+             TerminalChange::Park => {
+-                if let Some(pane) = self.model.pane_of(&address) { self.model.remove_pane(&pane); }
++                if let Some(pane) = self.model.pane_of(&address) {
++                    self.keep_space(&pane, window);
++                    self.model.remove_pane(&pane);
++                }
+             }
+         }
+         if !self.draining {
+@@ -3460,11 +3478,15 @@
+             "tab.close" => {
+                 let Some(id) = Self::owned(a, "id").or(active_ctx) else { return self.fail("no tab to close") };
+                 let Some(p) = self.model.space_of(&id) else { return self.fail(format!("no tab {id:?}")) };
+-                // The last tab takes its space with it: ask like closing the space.
++                // The last tab leaves its space open with a new shell tab.
++                // When no shell can start, the space closes as before.
+                 if p.tabs.len() == 1 {
+-                    let mut args = json!({ "id": p.id });
+-                    args["confirmed"] = a.get("confirmed").cloned().unwrap_or(Value::Null);
+-                    return self.dispatch("space.close", &args, person, window, cx);
++                    let space = p.id.clone();
++                    if self.new_tab(Some(space.clone()), "", None, None, None, false, window).is_err() {
++                        let mut args = json!({ "id": space });
++                        args["confirmed"] = a.get("confirmed").cloned().unwrap_or(Value::Null);
++                        return self.dispatch("space.close", &args, person, window, cx);
++                    }
+                 }
+                 let (addrs, _) = self.model.remove_tab(&id);
+                 self.close_terminals(addrs, cx);

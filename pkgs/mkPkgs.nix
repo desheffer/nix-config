@@ -28,6 +28,9 @@ let
       # Example: some-pkg = pkgs-unstable.some.pkg;
       claude-code = llm-agents.packages.${system}.claude-code;
       difit = final.callPackage ./difit.nix { };
+      herdr-app = llm-agents.packages.${system}.herdr-app.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./herdr-app-keep-space.patch ];
+      });
     })
   ];
 

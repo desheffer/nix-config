@@ -104,6 +104,7 @@ in
           "google-chrome.desktop"
           "spotify.desktop"
           "com.mitchellh.ghostty.desktop"
+          "herdr-app.desktop"
         ];
         welcome-dialog-last-shown-version = "999";
       };
