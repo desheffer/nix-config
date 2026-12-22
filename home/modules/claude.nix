@@ -190,6 +190,7 @@ in
             "Read(~/Code/secrets/**)"
           ];
         };
+        attribution = false;
         awaySummaryEnabled = false;
         feedbackDrafts = "off";
         feedbackSurveyRate = 0.0;
