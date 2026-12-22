@@ -9,8 +9,8 @@
   home.stateVersion = lib.mkForce "21.11";
 
   imports = [
-    ./ai.nix
     ./chrome.nix
+    ./claude.nix
     ./cli.nix
     ./communication.nix
     ./git.nix

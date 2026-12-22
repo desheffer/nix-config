@@ -6,7 +6,7 @@
 }:
 
 let
-  cfg = config.modules.ai;
+  cfg = config.modules.claude;
 
   claude-plugins-official = pkgs.fetchFromGitHub {
     owner = "anthropics";
@@ -86,10 +86,10 @@ let
 
 in
 {
-  options.modules.ai = {
+  options.modules.claude = {
     enable = lib.mkOption {
       type = lib.types.bool;
-      description = "Whether to enable AI tools.";
+      description = "Whether to enable Claude Code.";
       default = false;
     };
   };
