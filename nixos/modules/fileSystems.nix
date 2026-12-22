@@ -58,7 +58,7 @@ in
       ];
     };
 
-    age.identityPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
+    age.identityPaths = [ "/persist/etc/age/key.txt" ];
 
     # Wipe the @root subvolume on every boot ("erase your darlings"). Under
     # systemd stage 1 this runs as a service ordered after the LUKS device is

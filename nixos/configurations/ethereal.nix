@@ -62,7 +62,7 @@ lib.mkNixosConfiguration {
           modules.secrets.enable = true;
         }
       ];
-      authorizedKeys = [ keys.users.desheffer ];
+      authorizedKeys = [ keys.ssh.users.desheffer ];
     })
   ];
 }

@@ -15,8 +15,10 @@
       };
 
       keys = {
-        users = {
-          desheffer = "ssh-ed25519 placeholder";
+        ssh = {
+          users = {
+            desheffer = "ssh-ed25519 placeholder";
+          };
         };
       };
     };

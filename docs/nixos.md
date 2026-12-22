@@ -40,13 +40,20 @@ nix run github:nix-community/disko -- --mode disko --flake github:desheffer/nix-
 
 You will be prompted for the LUKS passphrase during formatting.
 
-Generate an SSH key to use for managing secrets:
+Generate an SSH host key:
 
 ```sh
 mkdir -p /mnt/persist/etc/ssh
 ssh-keygen -t ed25519 -f /mnt/persist/etc/ssh/ssh_host_ed25519_key -N ""
+```
 
-cat /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub
+Generate a post-quantum age key to use for managing secrets:
+
+```sh
+mkdir -p /mnt/persist/etc/age
+nix shell nixpkgs#age -c age-keygen -pq -o /mnt/persist/etc/age/key.txt
+
+nix shell nixpkgs#age -c age-keygen -y /mnt/persist/etc/age/key.txt
 ```
 
 Optionally, view the hardware configuration for the new machine (for example,
