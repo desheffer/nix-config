@@ -27,6 +27,7 @@ in
     home.packages = with pkgs; [
       gimp
       vlc
+      wl-clipboard
       xsel
     ];
   };
