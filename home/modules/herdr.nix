@@ -109,12 +109,15 @@ in
     enable = lib.mkOption {
       type = lib.types.bool;
       description = "Whether to enable the Herdr app.";
-      default = config.modules.claude.enable;
+      default = config.modules.gui.enable;
     };
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ pkgs.herdr-app ];
+    home.packages = [
+      pkgs.herdr-app
+      pkgs.herdr-core
+    ];
 
     xdg.configFile."herdr-app/keys.json".text = builtins.toJSON herdr-app-keys;
 

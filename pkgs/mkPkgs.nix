@@ -31,6 +31,7 @@ let
       herdr-app = llm-agents.packages.${system}.herdr-app.overrideAttrs (old: {
         patches = (old.patches or [ ]) ++ [ ./herdr-app-keep-space.patch ];
       });
+      herdr-core = llm-agents.packages.${system}.herdr-core;
     })
   ];
 
