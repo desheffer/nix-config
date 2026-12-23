@@ -21,8 +21,6 @@ in
   config = lib.mkIf cfg.enable {
     programs.neovim-config = {
       enable = true;
-
-      lsp.enable = true;
     };
   };
 }
