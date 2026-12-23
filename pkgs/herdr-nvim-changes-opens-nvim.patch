@@ -1,0 +1,40 @@
+--- a/herdr-app/mods/herdr-nvim/sync.js
++++ b/herdr-app/mods/herdr-nvim/sync.js
+@@ -151,15 +151,17 @@
+     // later): nothing to decide until it is, or it's EXPECT_MS old. Read
+     // before then, it would look like the person's Files press.
+     const to = this.panelWant;
+-    if (to && p.files !== to.files && Date.now() - to.since <= EXPECT_MS) return;
++    if (to && (p.files || p.other) !== to.files && Date.now() - to.since <= EXPECT_MS) return;
+     this.panelWant = null;
+     // `at`: the whole tab context, fixed now; actions on `cur` use it after
+     // their awaits, whichever tab is focused by then.
++    // Changes counts as Files here, so it opens and closes nvim the same way.
+     const cur = {
+-      tab: f.tab, at: place(f), files: p.files, other: p.other,
++      tab: f.tab, at: place(f), files: p.files || p.other, other: p.other,
+       nvim: this.nvimOf(f.tab), preview: Boolean(previewPane(f.tab)),
+     };
+     const t = this.tabState(f.tab);
++    if (cur.files) t.changes = p.other;
+     // nvim itself on screen (back by any way, cmd-o, open): no preview for
+     // Files to bring back. Not the nvim pane we just closed, which the
+     // app's list may still show.
+@@ -192,7 +194,16 @@
+     });
+     if (want.kept !== undefined) t.kept = want.kept;
+     // Our own show or hide: nothing for the next look to follow.
+-    if (want.panel === "show") { this.panelTo(true, () => showFiles(p)); cur.files = true; }
++    if (want.panel === "show") {
++      this.panelTo(true, () => {
++        // A tab that had Changes open gets Changes back.
++        if (t.changes) {
++          run("layout.select", { stack: p.stack, child: "changes" });
++          run("layout.show", { id: p.panel });
++        } else showFiles(p);
++      });
++      cur.files = true;
++    }
+     if (want.panel === "hide") { this.panelTo(false, () => hidePanel(p)); cur.files = false; }
+     if (want.nvim) this.act(cur, p, cx);
+   }

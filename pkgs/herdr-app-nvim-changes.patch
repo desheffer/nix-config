@@ -1,0 +1,67 @@
+--- a/main.js
++++ b/main.js
+@@ -1,6 +1,6 @@
+ import { View, div } from "gpui-kit";
+ import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list } from "gpui-base";
+-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props } from "herdr";
++import { appHome, spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props, run } from "herdr";
+ 
+ // The panels share data in one VM, but their host tasks belong to separate copies.
+ const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
+@@ -213,8 +213,6 @@
+         if (!this.current(context)) return;
+         this.root = root; this.on = on; this.hasHead = hasHead; this.files = files; this.limited = entries.length > 1000; this.error = null;
+         if (this.open && !files.some((f) => f.path === this.open)) { this.open = null; this.setLines([]); }
+-        // The first file's diff shows until you pick another.
+-        if (!this.open && !this.closed && files.length) this.open = files[0].path;
+         if (this.open) {
+           try { await this.load(this.open, context); }
+           catch { if (this.current(context)) this.setLines(["Cannot preview this diff (too large or unreadable)"]); }
+@@ -254,16 +252,16 @@
+     this.gutterChars = Math.max(4, String(Math.max(0, ...this.rows.map(row => row.number ?? 0))).length);
+   }
+ 
++  // Opens the file in the tab's nvim pane.
+   pick(path, cx) {
+-    this.open = this.open === path ? null : path; this.setLines([]); this.note = null;
+-    this.closed = !this.open;
+-    const context = this.context;
+-    if (this.open) cx.spawn(async (cx) => {
+-      try { await this.load(path, context); }
+-      catch (e) { if (this.current(context) && this.open === path) this.note = `Cannot preview this diff (too large or unreadable): ${e}`; }
++    const tab = focused()?.tab, file = `${this.root}/${path}`;
++    if (!tab) return;
++    this.note = null;
++    cx.spawn(async (cx) => {
++      const result = await exec(`${appHome()}/mods/herdr-nvim/bin/herdr-nvim`, ["open", "--tab", tab, file]);
++      if (result.code !== 0) this.note = result.stderr.trim();
+       cx.notify();
+     });
+-    cx.notify();
+   }
+ 
+   commit(cx) {
+@@ -310,7 +308,8 @@
+         .when(!bare, el => el.border_b(1).border_color(t.border))
+         .child((bare ? div().font_medium() : div().font_semibold()).child("Changes"))
+         .child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(`${this.files.length} files`))
+-        .child(div().flex_1()).child(div().text_size(11).text_color(t.ansi2).child(`+${add}`)).child(div().text_size(11).text_color(t.ansi1).child(`−${del}`)))
++        .child(div().flex_1()).child(div().text_size(11).text_color(t.ansi2).child(`+${add}`)).child(div().text_size(11).text_color(t.ansi1).child(`−${del}`))
++        .child(div().id("review").h(22).px(8).flex().items_center().rounded(6).border_1().border_color(t.border).text_size(11).text_color(t.muted).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(() => run("mod.open", { name: "juhas-tab" })).child("Review")))
+       // overflow_y_scrollbar() wraps the list, so its flex sizing never reached the panel's layout.
+       .child(div().flex_1().min_h(44).max_h(this.files.length * 28 + 12).relative().border_b(1).border_color(t.border)
+         .child(v_flex().id("changes-list").absolute().inset_0().overflow_y_scroll().p(6).children(this.files.map((f) => {
+@@ -322,12 +321,7 @@
+       })).when(!this.files.length, (e) => e.child(div().p(8).text_color(t.dim).child(this.error || (this.loading ? "Loading changes…" : this.root ? "No uncommitted changes" : "No folder")))))
+         .child(Scrollbar.vertical("changes-list").absolute().inset_0()))
+       .when(this.limited, el => el.child(div().px(12).py(4).text_size(11).text_color(t.dim).child("Showing the first 1,000 changed files")))
+-      .child(div().flex_1().min_h(0).relative().font_family(settings().font_family ?? "JetBrains Mono").text_size(size)
+-        .child(div().id("changes-diff-x").size_full().overflow_x_scrollbar()
+-          .child(div().w_full().min_w(Math.max(300, this.longest * charWidth(size) + this.gutter(size) + 20)).h_full().child(v_virtual_list("changes-diff", this.rows.length, rowHeight(size), (i) => String(i),
+-            (range) => this.rows.slice(range.start, range.end).map((row) => this.diffRow(row, t, size))).size_full())))
+-        .child(Scrollbar.vertical("changes-diff").viewport_from_layout().absolute().inset_0())
+-        .when(!this.open && this.files.length > 0, (e) => e.child(div().absolute().top(6).px(12).text_size(11).text_color(t.dim).child("Select a file to view its changes"))))
++      .child(div().flex_1())
+       .when(Boolean(this.note), (e) => e.child(div().px(10).pb(8).text_size(11).text_color(t.ansi1).child(this.note)))
+       .child(h_flex().flex_none().p(10).gap(8).border_t(1).border_color(t.border)
+         .child(div().id("commit-message").flex_1().min_w(0).h(32).px(10).flex().items_center().rounded(8).border_1().border_color(this.typing ? t.accent : t.border).cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(12).text_color(t.foreground)))

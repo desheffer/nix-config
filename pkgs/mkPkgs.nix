@@ -29,9 +29,11 @@ let
       claude-code = llm-agents.packages.${system}.claude-code;
       difit = final.callPackage ./difit.nix { };
       herdr-app = llm-agents.packages.${system}.herdr-app.overrideAttrs (old: {
+        # Keeps a space open with a new shell tab when its last pane or tab closes.
         patches = (old.patches or [ ]) ++ [ ./herdr-app-keep-space.patch ];
       });
       herdr-core = llm-agents.packages.${system}.herdr-core;
+      herdr-nvim = final.callPackage ./herdr-nvim.nix { };
     })
   ];
 
