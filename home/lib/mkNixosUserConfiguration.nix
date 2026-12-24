@@ -1,6 +1,5 @@
 inputs@{
   secrets,
-  neovim-config,
   nix-index-database,
   ...
 }:
@@ -41,8 +40,6 @@ inputs@{
 
   home-manager.users.${username}.imports = [
     ../modules
-
-    neovim-config.homeManagerModules.neovim
 
     nix-index-database.homeModules.nix-index
 

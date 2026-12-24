@@ -1,6 +1,5 @@
 inputs@{
   home-manager,
-  neovim-config,
   nix-index-database,
   ...
 }:
@@ -33,8 +32,6 @@ in
       }
 
       ../modules
-
-      neovim-config.homeManagerModules.neovim
 
       nix-index-database.homeModules.nix-index
     ]

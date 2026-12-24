@@ -2,6 +2,7 @@ inputs@{
   nixpkgs,
   nixpkgs-unstable,
   llm-agents,
+  neovim-config,
   ...
 }:
 
@@ -33,6 +34,7 @@ let
         patches = (old.patches or [ ]) ++ [ ./herdr-app-keep-space.patch ];
       });
       herdr-core = llm-agents.packages.${system}.herdr-core;
+      neovim-config = neovim-config.packages.${system}.default;
     })
   ];
 

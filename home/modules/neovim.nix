@@ -19,8 +19,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    programs.neovim-config = {
-      enable = true;
-    };
+    home.packages = [ pkgs.neovim-config ];
   };
 }
