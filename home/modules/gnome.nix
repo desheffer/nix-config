@@ -76,7 +76,7 @@ in
       "org/gnome/desktop/wm/preferences" = {
         action-middle-click-titlebar = "lower";
         audible-bell = false;
-        button-layout = "close,minimize,maximize:";
+        button-layout = ":minimize,maximize,close";
       };
 
       "org/gnome/settings-daemon/plugins/color" = {
