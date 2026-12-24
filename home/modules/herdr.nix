@@ -14,6 +14,8 @@ let
       "alt-up" = "pane.go:up";
       "alt-pagedown" = "tab.next";
       "alt-pageup" = "tab.prev";
+      "alt-end" = "space.next";
+      "alt-home" = "space.prev";
       "ctrl-b c" = "tab.new";
       "ctrl-b ," = "tab.rename";
       "ctrl-b |" = "pane.split:right";
