@@ -1,14 +1,15 @@
 --- a/main.js
 +++ b/main.js
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,7 @@
  import { View, div } from "gpui-kit";
  import { v_flex, h_flex, InputState, Input, Scrollbar, v_virtual_list } from "gpui-base";
 -import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props } from "herdr";
-+import { appHome, spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props, run } from "herdr";
++import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props, run } from "herdr";
++import { openInNvim } from "./open-in-nvim.js";
  
  // The panels share data in one VM, but their host tasks belong to separate copies.
  const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
-@@ -213,8 +213,6 @@
+@@ -213,8 +214,6 @@
          if (!this.current(context)) return;
          this.root = root; this.on = on; this.hasHead = hasHead; this.files = files; this.limited = entries.length > 1000; this.error = null;
          if (this.open && !files.some((f) => f.path === this.open)) { this.open = null; this.setLines([]); }
@@ -17,31 +18,28 @@
          if (this.open) {
            try { await this.load(this.open, context); }
            catch { if (this.current(context)) this.setLines(["Cannot preview this diff (too large or unreadable)"]); }
-@@ -254,16 +252,16 @@
+@@ -254,16 +253,10 @@
      this.gutterChars = Math.max(4, String(Math.max(0, ...this.rows.map(row => row.number ?? 0))).length);
    }
  
-+  // Opens the file in the tab's nvim pane.
-   pick(path, cx) {
+-  pick(path, cx) {
 -    this.open = this.open === path ? null : path; this.setLines([]); this.note = null;
 -    this.closed = !this.open;
 -    const context = this.context;
 -    if (this.open) cx.spawn(async (cx) => {
 -      try { await this.load(path, context); }
 -      catch (e) { if (this.current(context) && this.open === path) this.note = `Cannot preview this diff (too large or unreadable): ${e}`; }
-+    const tab = focused()?.tab, file = `${this.root}/${path}`;
-+    if (!tab) return;
-+    this.note = null;
-+    cx.spawn(async (cx) => {
-+      const result = await exec(`${appHome()}/mods/herdr-nvim/bin/herdr-nvim`, ["open", "--tab", tab, file]);
-+      if (result.code !== 0) this.note = result.stderr.trim();
-       cx.notify();
-     });
+-      cx.notify();
+-    });
 -    cx.notify();
++  // Opens the file in the tab's nvim.
++  pick(path) {
++    const tab = focused()?.tab;
++    if (tab) openInNvim(tab, `${this.root}/${path}`);
    }
  
    commit(cx) {
-@@ -310,7 +308,8 @@
+@@ -310,7 +303,8 @@
          .when(!bare, el => el.border_b(1).border_color(t.border))
          .child((bare ? div().font_medium() : div().font_semibold()).child("Changes"))
          .child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted).child(`${this.files.length} files`))
@@ -51,7 +49,7 @@
        // overflow_y_scrollbar() wraps the list, so its flex sizing never reached the panel's layout.
        .child(div().flex_1().min_h(44).max_h(this.files.length * 28 + 12).relative().border_b(1).border_color(t.border)
          .child(v_flex().id("changes-list").absolute().inset_0().overflow_y_scroll().p(6).children(this.files.map((f) => {
-@@ -322,12 +321,7 @@
+@@ -322,12 +316,7 @@
        })).when(!this.files.length, (e) => e.child(div().p(8).text_color(t.dim).child(this.error || (this.loading ? "Loading changes…" : this.root ? "No uncommitted changes" : "No folder")))))
          .child(Scrollbar.vertical("changes-list").absolute().inset_0()))
        .when(this.limited, el => el.child(div().px(12).py(4).text_size(11).text_color(t.dim).child("Showing the first 1,000 changed files")))

@@ -33,7 +33,6 @@ let
         patches = (old.patches or [ ]) ++ [ ./herdr-app-keep-space.patch ];
       });
       herdr-core = llm-agents.packages.${system}.herdr-core;
-      herdr-nvim = final.callPackage ./herdr-nvim.nix { };
     })
   ];
 

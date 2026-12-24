@@ -9,7 +9,7 @@ let
   cfg = config.modules.herdr;
 
   herdr-app-keys = lib.recursiveUpdate (lib.importJSON "${pkgs.herdr-app.src}/defaults/keys.json") {
-    global = (lib.importJSON "${pkgs.herdr-nvim.src}/herdr-app/keys.json").linux.global // {
+    global = {
       "alt-down" = "pane.go:down";
       "alt-up" = "pane.go:up";
       "alt-pagedown" = "tab.next";
@@ -31,49 +31,56 @@ let
     };
   };
 
-  herdr-nvim-panels =
+  herdr-app-nvim-panel-mods = {
+    files = "nvim-files";
+    changes = "nvim-changes";
+  };
+
+  herdr-app-nvim-panels =
     node:
     (
-      if node.id or null == "files" then
-        node
-        // {
-          content = {
-            mod = "herdr-nvim";
-            props.replaces = node.content;
-          };
-        }
-      else if node.id or null == "changes" then
+      if herdr-app-nvim-panel-mods ? ${node.id or ""} then
         node
         // {
           content = node.content // {
-            mod = "nvim-changes";
+            mod = herdr-app-nvim-panel-mods.${node.id};
           };
         }
       else
         node
     )
-    // lib.optionalAttrs (node ? children) { children = map herdr-nvim-panels node.children; };
+    // lib.optionalAttrs (node ? children) { children = map herdr-app-nvim-panels node.children; };
 
-  herdr-app-nvim-layout =
-    herdr-nvim-panels (lib.importJSON "${pkgs.herdr-app.src}/defaults/layouts/main.json")
+  herdr-app-layout =
+    herdr-app-nvim-panels (lib.importJSON "${pkgs.herdr-app.src}/defaults/layouts/main.json")
     // {
       cloned_from = {
         name = "main";
         inherit (pkgs.herdr-app) version;
       };
-      floating = [
-        {
-          id = "herdr-nvim-sync";
-          content = {
-            mod = "herdr-nvim";
-            props.role = "sync";
-          };
-          edge = "bottom";
-          align = "end";
-        }
-      ];
       link_handlers = [ "nvim-links" ];
     };
+
+  # Opens a file in an nvim that runs in a terminal of the tab, or in a new nvim pane when no nvim
+  # answers on its socket. The socket is named after the terminal by the user's nvim config.
+  herdr-app-open-in-nvim = pkgs.writeText "open-in-nvim.js" ''
+    import { exec, panes, run } from "herdr";
+
+    export async function openInNvim(tab, file, line, column) {
+      const cursor = line ? [`call cursor(''${line}, ''${column ?? 1})`] : [];
+      const runtimeDirectory = (await exec("sh", ["-c", "echo $XDG_RUNTIME_DIR"])).stdout.trim();
+      for (const pane of panes().filter((pane) => pane.tab === tab && pane.program.key === "nvim")) {
+        const socket = `''${runtimeDirectory}/nvim-''${pane.terminal}.sock`;
+        // --remote-expr fails when no nvim answers on the socket. --remote starts a hidden nvim.
+        const expression = `execute(["edit " .. fnameescape(''${JSON.stringify(file)})] + ''${JSON.stringify(cursor)})`;
+        const opened = await exec("nvim", ["--server", socket, "--remote-expr", expression]);
+        if (opened.code !== 0) continue;
+        run("pane.focus", { pane: pane.pane });
+        return;
+      }
+      run("pane.split", { direction: "right", argv: ["nvim", file, ...cursor.flatMap((command) => ["-c", command])] });
+    }
+  '';
 
   herdr-app-nvim-links-mod = pkgs.writeText "herdr-app-nvim-links-mod.json" (
     builtins.toJSON {
@@ -89,14 +96,21 @@ let
   );
 
   herdr-app-nvim-links-handler = pkgs.writeText "herdr-app-nvim-links-link.js" ''
-    import { appHome, exec } from "herdr";
+    import { openInNvim } from "./open-in-nvim.js";
 
     export async function handleLink({ link, source }) {
       if (!link.path || !source.tab) return "pass";
-      const target = [link.path, link.line, link.column].filter(Boolean).join(":");
-      const result = await exec(`''${appHome()}/mods/herdr-nvim/bin/herdr-nvim`, ["open", "--tab", source.tab, target]);
-      return result.code === 0 ? "handled" : "pass";
+      await openInNvim(source.tab, link.path, link.line, link.column);
+      return "handled";
     }
+  '';
+
+  # Change the Herdr Files panel so that a click on a file opens it in the tab's nvim.
+  herdr-app-nvim-files-mod = pkgs.runCommand "herdr-app-nvim-files-mod" { } ''
+    cp -R ${pkgs.herdr-app.src}/defaults/mods/files $out
+    chmod -R u+w $out
+    patch -d $out -p1 < ${../../pkgs/herdr-app-nvim-files.patch}
+    cp ${herdr-app-open-in-nvim} $out/open-in-nvim.js
   '';
 
   # Change the Herdr Changes panel so that a click on a file opens it in the tab's nvim, with a Review
@@ -105,26 +119,8 @@ let
     cp -R ${pkgs.herdr-app.src}/defaults/mods/changes $out
     chmod -R u+w $out
     patch -d $out -p1 < ${../../pkgs/herdr-app-nvim-changes.patch}
+    cp ${herdr-app-open-in-nvim} $out/open-in-nvim.js
   '';
-
-  herdr-nvim-pointer = pkgs.writeText "herdr-nvim-main.js" ''
-    export * from "./gen/nix/main.js";
-    export { default } from "./gen/nix/main.js";
-  '';
-
-  herdr-nvim-mark = pkgs.writeText "herdr-nvim-mark" ''
-    # Written by herdr-nvim's herdr-app/install.sh
-  '';
-
-  herdr-nvim-install-record = pkgs.writeText "herdr-nvim-install.json" (
-    builtins.toJSON {
-      schema = 1;
-      home = "${config.xdg.configHome}/herdr-app";
-      app_bin = lib.getExe pkgs.herdr-app;
-      runtime = pkgs.herdr-nvim;
-      by = "herdr-nvim ${pkgs.herdr-nvim.version}";
-    }
-  );
 
   juhas = pkgs.fetchFromGitHub {
     owner = "rgonek";
@@ -216,7 +212,7 @@ in
 
     xdg.configFile."herdr-app/keys.json".text = builtins.toJSON herdr-app-keys;
 
-    xdg.configFile."herdr-app/layouts/main-nvim.json".text = builtins.toJSON herdr-app-nvim-layout;
+    xdg.configFile."herdr-app/layouts/personal.json".text = builtins.toJSON herdr-app-layout;
 
     xdg.configFile."herdr-app/programs.json".text = builtins.toJSON {
       programs = {
@@ -285,22 +281,13 @@ in
       run cp -RL --no-preserve=mode ${herdr-app-juhas-tab}/. "$juhasTabDirectory/"
     '';
 
-    home.activation.herdrNvim = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    home.activation.herdrAppNvim = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       mods=${config.xdg.configHome}/herdr-app/mods
-      for name in herdr-nvim herdr-nvim-header; do
-        run mkdir -p "$mods/$name"
-        run find "$mods/$name" -mindepth 1 -maxdepth 1 ! -name jsconfig.json ! -name gpui-kit.d.ts ! -name .cache -exec rm -rf {} +
-        run mkdir -p "$mods/$name/gen/nix"
-        run cp -R --no-preserve=mode ${pkgs.herdr-nvim}/herdr-app/mods/$name/. "$mods/$name/gen/nix/"
-        run cp "$mods/$name/gen/nix/mod.json" "$mods/$name/mod.json"
-        run install -m644 ${herdr-nvim-pointer} "$mods/$name/main.js"
-        run install -m644 ${herdr-nvim-mark} "$mods/$name/.herdr-nvim"
-      done
-      run install -m644 ${herdr-nvim-install-record} "$mods/herdr-nvim/gen/nix/install.json"
-      run install -Dm755 ${pkgs.herdr-nvim}/bin/herdr-nvim-launch "$mods/herdr-nvim/bin/herdr-nvim"
       run install -Dm644 ${herdr-app-nvim-links-mod} "$mods/nvim-links/mod.json"
       run install -Dm644 ${herdr-app-nvim-links-handler} "$mods/nvim-links/link.js"
-      run mkdir -p "$mods/nvim-changes"
+      run install -Dm644 ${herdr-app-open-in-nvim} "$mods/nvim-links/open-in-nvim.js"
+      run mkdir -p "$mods/nvim-files" "$mods/nvim-changes"
+      run cp -R --no-preserve=mode ${herdr-app-nvim-files-mod}/. "$mods/nvim-files/"
       run cp -R --no-preserve=mode ${herdr-app-nvim-changes-mod}/. "$mods/nvim-changes/"
     '';
   };

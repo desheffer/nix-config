@@ -1,0 +1,32 @@
+--- a/main.js
++++ b/main.js
+@@ -2,6 +2,7 @@
+ import { View, div, svg } from "gpui-kit";
+ import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
+ import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, settings, window, props } from "herdr";
++import { openInNvim } from "./open-in-nvim.js";
+ 
+ // The panels share data in one VM, but their host tasks belong to separate copies.
+ const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
+@@ -231,6 +232,12 @@
+     cx.notify();
+   }
+ 
++  // Opens the file in the tab's nvim.
++  edit(path) {
++    const tab = focused()?.tab;
++    if (tab) openInNvim(tab, under(this.root, path));
++  }
++
+   show(path, cx) {
+     this.code?.release(); this.code = null; this.file = path; this.fileError = null;
+     if (!path || !cx) return;
+@@ -256,7 +263,7 @@
+       if (out.length >= TOTAL) break;
+       const path = prefix ? `${prefix}/${entry.name}` : entry.name, open = this.folders.has(path), mark = this.marks[under(this.root, path)];
+       out.push(h_flex().id(`file-${path}`).h(28).flex_none().pl(8 + depth * 18).pr(8).gap(7).items_center().rounded(7).cursor_pointer().hover(s => s.bg(t.hover))
+-        .on_click((_e, cx) => entry.dir ? this.toggle(path, cx) : this.show(path, cx))
++        .on_click((_e, cx) => entry.dir ? this.toggle(path, cx) : this.edit(path))
+         .child(entry.dir ? svg(`mods/files/chevron-${open ? "down" : "right"}.svg`).size(12).flex_none().text_color(t.dim) : div().w(12).flex_none())
+         .child(svg(`mods/files/${entry.dir ? "folder" : "file"}.svg`).size(14).flex_none().text_color(t.muted))
+         .child(div().flex_1().min_w(0).truncate().child(entry.name))
