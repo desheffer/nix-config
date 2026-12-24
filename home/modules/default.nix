@@ -17,7 +17,7 @@
     ./ghostty.nix
     ./gnome.nix
     ./gui.nix
-    ./herdr.nix
+    ./herdr
     ./home.nix
     ./libreoffice.nix
     ./music.nix

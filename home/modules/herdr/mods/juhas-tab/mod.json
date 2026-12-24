@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Juhas tab",
+  "palette": [
+    {
+      "title": "Review changes",
+      "command": "mod.open",
+      "args": {
+        "name": "juhas-tab"
+      },
+      "words": "review diff"
+    }
+  ]
+}

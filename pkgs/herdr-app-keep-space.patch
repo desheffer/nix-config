@@ -79,7 +79,7 @@ in the space before the removal. Upstream closes the space.
                  let Some(p) = self.model.space_of(&id) else { return self.fail(format!("no tab {id:?}")) };
 -                // The last tab takes its space with it: ask like closing the space.
 +                // The last tab leaves its space open with a new shell tab.
-+                // When no shell can start, the space closes as before.
++                // When the new tab cannot open, the space closes as space.close does.
                  if p.tabs.len() == 1 {
 -                    let mut args = json!({ "id": p.id });
 -                    args["confirmed"] = a.get("confirmed").cloned().unwrap_or(Value::Null);
