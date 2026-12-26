@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.tmux = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable tmux.";
+    enable = lib.mkEnableOption "tmux" // {
       default = true;
     };
   };

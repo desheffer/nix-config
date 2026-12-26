@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.nvidia = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Nvidia options.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "Nvidia options";
   };
 
   config = lib.mkIf cfg.enable {

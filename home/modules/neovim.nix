@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.neovim = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Neovim.";
+    enable = lib.mkEnableOption "Neovim" // {
       default = true;
     };
   };

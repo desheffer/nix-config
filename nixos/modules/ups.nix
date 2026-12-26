@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.ups = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable support for an Uninterruptible Power Supply.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "support for an Uninterruptible Power Supply";
 
     driver = lib.mkOption {
       type = lib.types.str;

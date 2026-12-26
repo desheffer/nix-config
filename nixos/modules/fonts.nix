@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.fonts = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to install fonts.";
+    enable = lib.mkEnableOption "fonts" // {
       default = config.modules.gui.enable;
     };
   };

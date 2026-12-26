@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.nh = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable nh.";
+    enable = lib.mkEnableOption "nh" // {
       default = true;
     };
   };

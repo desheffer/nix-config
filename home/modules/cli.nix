@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.cli = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable extra CLI applications.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "extra CLI applications";
   };
 
   config = lib.mkIf cfg.enable {

@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.cad = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable CAD tools.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "CAD tools";
   };
 
   config = lib.mkIf cfg.enable {

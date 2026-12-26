@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.gui = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable extra GUI applications.";
+    enable = lib.mkEnableOption "extra GUI applications" // {
       default = config.modules.gnome.enable;
     };
   };

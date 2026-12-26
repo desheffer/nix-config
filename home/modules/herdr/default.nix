@@ -115,9 +115,7 @@ let
 in
 {
   options.modules.herdr = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable the Herdr app.";
+    enable = lib.mkEnableOption "the Herdr app" // {
       default = config.modules.gui.enable;
     };
   };

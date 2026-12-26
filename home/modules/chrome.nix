@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.chrome = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Chrome.";
+    enable = lib.mkEnableOption "Chrome" // {
       default = config.modules.gui.enable;
     };
   };

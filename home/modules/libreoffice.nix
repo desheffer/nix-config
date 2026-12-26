@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.libreoffice = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable LibreOffice.";
+    enable = lib.mkEnableOption "LibreOffice" // {
       default = config.modules.gui.enable;
     };
   };

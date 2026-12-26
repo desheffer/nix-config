@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.zsh = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Z shell (Zsh).";
+    enable = lib.mkEnableOption "Z shell (Zsh)" // {
       default = true;
     };
   };

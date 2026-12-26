@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.ssh = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable the OpenSSH secure shell daemon.";
+    enable = lib.mkEnableOption "the OpenSSH secure shell daemon" // {
       default = true;
     };
   };

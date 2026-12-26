@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.printing = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable printing support.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "printing support";
   };
 
   config = lib.mkIf cfg.enable {

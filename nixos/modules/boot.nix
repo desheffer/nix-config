@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.boot = {
-    secureBoot.enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Secure Boot with lanzaboote.";
+    secureBoot.enable = lib.mkEnableOption "Secure Boot with lanzaboote" // {
       default = true;
     };
   };

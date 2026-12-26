@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.communication = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable communication tools.";
+    enable = lib.mkEnableOption "communication tools" // {
       default = config.modules.gui.enable;
     };
   };

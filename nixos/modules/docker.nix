@@ -11,15 +11,9 @@ let
 in
 {
   options.modules.docker = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Docker.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "Docker";
 
-    enableNvidia = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable nvidia-container-toolkit.";
+    enableNvidia = lib.mkEnableOption "nvidia-container-toolkit" // {
       default = config.modules.nvidia.enable;
     };
   };

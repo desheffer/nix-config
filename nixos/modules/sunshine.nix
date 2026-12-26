@@ -10,11 +10,7 @@ let
 in
 {
   options.modules.sunshine = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable the Sunshine game streaming host.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "the Sunshine game streaming host";
   };
 
   config = lib.mkIf cfg.enable {

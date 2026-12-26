@@ -18,9 +18,7 @@ let
 in
 {
   options.modules.ghostty = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Ghostty terminal emulator.";
+    enable = lib.mkEnableOption "Ghostty terminal emulator" // {
       default = config.modules.gui.enable;
     };
   };

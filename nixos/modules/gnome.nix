@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.gnome = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable GNOME desktop environment.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "GNOME desktop environment";
 
     gdmScalingFactor = lib.mkOption {
       type = lib.types.ints.unsigned;

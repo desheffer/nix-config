@@ -87,11 +87,7 @@ let
 in
 {
   options.modules.claude = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Claude Code.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "Claude Code";
   };
 
   config = lib.mkIf cfg.enable {

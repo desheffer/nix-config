@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.gnome = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable GNOME with most GUI applications.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "GNOME with most GUI applications";
   };
 
   config = lib.mkIf cfg.enable {

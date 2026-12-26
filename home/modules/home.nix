@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.home = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable common home options.";
+    enable = lib.mkEnableOption "common home options" // {
       default = true;
     };
   };

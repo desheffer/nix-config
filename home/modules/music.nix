@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.music = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable music applications.";
+    enable = lib.mkEnableOption "music applications" // {
       default = config.modules.gui.enable;
     };
   };

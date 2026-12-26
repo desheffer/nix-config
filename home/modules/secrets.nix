@@ -11,11 +11,7 @@ let
 in
 {
   options.modules.secrets = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable secrets.";
-      default = false;
-    };
+    enable = lib.mkEnableOption "secrets";
   };
 
   config = lib.mkIf cfg.enable { secrets.enable = true; };

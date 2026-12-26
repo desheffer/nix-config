@@ -11,9 +11,7 @@ let
 in
 {
   options.modules.git = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Git.";
+    enable = lib.mkEnableOption "Git" // {
       default = true;
     };
   };

@@ -11,15 +11,11 @@ let
 in
 {
   options.modules.steam = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable Steam.";
+    enable = lib.mkEnableOption "Steam" // {
       default = config.modules.gui.enable;
     };
 
-    enableHidpi = lib.mkOption {
-      type = lib.types.bool;
-      description = "Whether to enable HiDPI scaling.";
+    enableHidpi = lib.mkEnableOption "HiDPI scaling" // {
       default = true;
     };
   };
