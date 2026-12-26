@@ -6,7 +6,6 @@ inputs@{
 }:
 
 {
-  hostname,
   system,
   username,
   modules,
@@ -14,7 +13,7 @@ inputs@{
 }:
 
 {
-  "${username}@${hostname}" = home-manager.lib.homeManagerConfiguration {
+  ${username} = home-manager.lib.homeManagerConfiguration {
     pkgs = nixpkgs.legacyPackages.${system};
 
     modules = [

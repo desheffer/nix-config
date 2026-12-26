@@ -25,7 +25,6 @@ let
 
       packages = with pkgs; [
         git
-        jq
         nh
       ];
 
@@ -47,10 +46,7 @@ let
             export USER=$(whoami)
             echo "USER: ''${USER}"
 
-            SYSTEM=$(nix config show --json | jq -r '.system.value')
-            echo "SYSTEM: ''${SYSTEM}"
-
-            nh home switch . -c "''${USER}@''${SYSTEM}"
+            nh home switch . -c "''${USER}"
           '';
         }
         {

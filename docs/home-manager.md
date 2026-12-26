@@ -10,8 +10,8 @@ git clone https://github.com/desheffer/nix-config
 cd nix-config
 ```
 
-Build and activate the home configuration (the current `USER` and `SYSTEM` will
-be detected, and they must match pre-existing values in `homeConfigurations`):
+Build and activate the home configuration (the current `USER` will be detected,
+and it must match a pre-existing value in `homeConfigurations`):
 
 ```sh
 nix develop -c @home-switch
