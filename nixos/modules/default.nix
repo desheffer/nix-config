@@ -29,6 +29,7 @@
     ./ssh.nix
     ./steam.nix
     ./sudo.nix
+    ./sunshine.nix
     ./ups.nix
     ./users.nix
     ./zram.nix

@@ -42,6 +42,7 @@ lib.mkNixosConfiguration {
       modules.docker.enable = true;
       modules.nvidia.enable = true;
       modules.secrets.enable = true;
+      modules.sunshine.enable = true;
 
       modules.disko.device = "/dev/disk/by-id/nvme-Samsung_SSD_980_PRO_1TB_S5P2NS0T339950Z";
 
