@@ -9,7 +9,6 @@ in
 lib.mkNixosConfiguration {
   hostname = "argent";
   system = "x86_64-linux";
-  allowInsecurePredicate = pkg: (builtins.substring 0 13 pkg.name) == "broadcom-sta-";
   modules = [
     (
       { config, ... }:
@@ -37,6 +36,8 @@ lib.mkNixosConfiguration {
             "bcma"
           ];
         };
+
+        nixpkgs.config.allowInsecurePredicate = pkg: (builtins.substring 0 13 pkg.name) == "broadcom-sta-";
       }
     )
 

@@ -11,28 +11,20 @@ inputs@{
 {
   hostname,
   system,
-  permittedInsecurePackages ? [ ],
-  allowInsecurePredicate ? null,
   modules,
   ...
 }:
 
-let
-  lib = import ../../lib inputs;
-
-in
 {
   ${hostname} = nixpkgs.lib.nixosSystem {
-    pkgs = lib.mkPkgs {
-      inherit system permittedInsecurePackages allowInsecurePredicate;
-    };
-
     specialArgs = {
       flakeInputs = inputs;
     };
 
     modules = [
       ../modules
+
+      (import ../../pkgs/nixpkgs.nix inputs)
 
       home-manager.nixosModules.home-manager
       {
@@ -48,7 +40,10 @@ in
 
       secrets.nixosModules.secrets
 
-      { networking.hostName = hostname; }
+      {
+        networking.hostName = hostname;
+        nixpkgs.hostPlatform = system;
+      }
     ]
     ++ modules;
   };

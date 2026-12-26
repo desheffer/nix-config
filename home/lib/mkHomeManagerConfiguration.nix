@@ -1,4 +1,5 @@
 inputs@{
+  nixpkgs,
   home-manager,
   nix-index-database,
   ...
@@ -12,15 +13,9 @@ inputs@{
   ...
 }:
 
-let
-  lib = import ../../lib inputs;
-
-in
 {
   "${username}@${hostname}" = home-manager.lib.homeManagerConfiguration {
-    pkgs = lib.mkPkgs {
-      inherit system;
-    };
+    pkgs = nixpkgs.legacyPackages.${system};
 
     modules = [
       {
@@ -32,6 +27,8 @@ in
       }
 
       ../modules
+
+      (import ../../pkgs/nixpkgs.nix inputs)
 
       nix-index-database.homeModules.nix-index
     ]
