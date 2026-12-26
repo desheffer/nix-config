@@ -1,13 +1,4 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-
-{
-  system.stateVersion = lib.mkForce "21.11";
-
   imports = [
     ./boot.nix
     ./cad.nix

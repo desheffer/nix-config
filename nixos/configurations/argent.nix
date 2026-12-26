@@ -51,6 +51,8 @@ lib.mkNixosConfiguration {
     }
 
     {
+      system.stateVersion = "21.11";
+
       modules.boot.secureBoot.enable = false;
       modules.docker.enable = true;
       modules.gnome.enable = true;
@@ -72,6 +74,8 @@ lib.mkNixosConfiguration {
       ];
       modules = [
         {
+          home.stateVersion = "21.11";
+
           modules.cli.enable = true;
           modules.gnome.enable = true;
           modules.secrets.enable = true;

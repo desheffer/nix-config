@@ -9,13 +9,13 @@ lib.mergeAttrs [
     hostname = system;
     system = "x86_64-linux";
     username = "root";
-    modules = [ ];
+    modules = [ { home.stateVersion = "21.11"; } ];
   })
 
   (lib.mkHomeManagerConfiguration rec {
     hostname = system;
     system = "x86_64-linux";
     username = "desheffer";
-    modules = [ ];
+    modules = [ { home.stateVersion = "21.11"; } ];
   })
 ]

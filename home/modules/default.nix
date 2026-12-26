@@ -1,13 +1,4 @@
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
-
-{
-  home.stateVersion = lib.mkForce "21.11";
-
   imports = [
     ./chrome.nix
     ./claude.nix

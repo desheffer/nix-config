@@ -38,6 +38,8 @@ lib.mkNixosConfiguration {
     nixos-hardware.nixosModules.common-pc-ssd
 
     {
+      system.stateVersion = "21.11";
+
       modules.cad.enable = true;
       modules.docker.enable = true;
       modules.nvidia.enable = true;
@@ -69,6 +71,8 @@ lib.mkNixosConfiguration {
       ];
       modules = [
         {
+          home.stateVersion = "21.11";
+
           modules.claude.enable = true;
           modules.cli.enable = true;
           modules.gnome.enable = true;
