@@ -17,7 +17,12 @@ inputs@{
 {
   imports = [
     (
-      { pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       {
         users.users.${username} = {
           inherit initialHashedPassword extraGroups;
@@ -34,6 +39,12 @@ inputs@{
           "L+ /var/lib/AccountsService/icons/${username} 0444 root root - ${pkgs.gnome-control-center}/share/pixmaps/faces/${avatar}"
           "f+ /var/lib/AccountsService/users/${username} 0600 root root - [User]\\nIcon=/var/lib/AccountsService/icons/${username}\\n"
         ];
+
+        home-manager.users.${username}.modules = {
+          cli.enable = lib.mkDefault config.modules.cli.enable;
+          gnome.enable = lib.mkDefault config.modules.gnome.enable;
+          secrets.enable = lib.mkDefault config.modules.secrets.enable;
+        };
       }
     )
   ];

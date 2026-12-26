@@ -74,9 +74,6 @@ lib.mkNixosConfiguration {
           home.stateVersion = "21.11";
 
           modules.claude.enable = true;
-          modules.cli.enable = true;
-          modules.gnome.enable = true;
-          modules.secrets.enable = true;
         }
       ];
       authorizedKeys = [ keys.ssh.users.desheffer ];

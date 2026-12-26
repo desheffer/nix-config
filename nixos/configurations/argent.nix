@@ -74,13 +74,7 @@ lib.mkNixosConfiguration {
         "wheel"
       ];
       modules = [
-        {
-          home.stateVersion = "21.11";
-
-          modules.cli.enable = true;
-          modules.gnome.enable = true;
-          modules.secrets.enable = true;
-        }
+        { home.stateVersion = "21.11"; }
       ];
       authorizedKeys = [ keys.ssh.users.desheffer ];
     })
