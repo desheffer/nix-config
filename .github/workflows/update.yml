@@ -28,6 +28,7 @@ jobs:
           home-manager
           llm-agents
           neovim-config
+          nix-index-database
           nixpkgs
           nixpkgs-unstable
         commit-msg: Update flake.lock
